@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CRM Fine-Tune Studio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%234d7cff'/%3E%3Cstop offset='1' stop-color='%23a45bff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Cpath d='M36 8 16 36h13l-3 20 22-30H34z' fill='white'/%3E%3C/svg%3E">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") || "midnight"; } catch {}</script>
+<style>
+  :root{--bg:#0b0f1e;--panel:#141a2e;--line:#27304d;--text:#e9ecf7;--muted:#98a2c3;
+        --old:#f0a44b;--sft:#3ddc97;--lora:#5b9dff;--qlora:#b07cff;--ok:#3ddc97;--bad:#ff6b7a;
+        --glow1:#26307a66;--glow2:#5a237a55;--field:#0d1224;--card:#141a2ee6;--sel:#2b3563;--link:#9ec5ff;
+        --title:linear-gradient(90deg,#7fb4ff,#c59bff,#ff9ec4)}
+  :root[data-theme=daylight]{--bg:#f4f6fc;--panel:#fff;--line:#d5dbea;--text:#1a2036;--muted:#57607f;
+        --old:#a85a00;--sft:#0a7d4b;--lora:#1d5fd6;--qlora:#7a37d0;--ok:#0a7d4b;--bad:#c0283a;
+        --glow1:#b9cdff66;--glow2:#e6c8ff66;--field:#f8f9fd;--card:#ffffffee;--sel:#dfe6ff;--link:#1d5fd6;
+        --title:linear-gradient(90deg,#1d5fd6,#7a37d0,#c02a74)}
+  :root[data-theme=ocean]{--bg:#041a22;--panel:#0a2a35;--line:#16495a;--text:#e3f7fa;--muted:#8dbcc6;
+        --lora:#48c7f4;--qlora:#5ee6c5;--glow1:#0b6e8a66;--glow2:#0a8a6a44;--field:#06222c;--card:#0a2a35e6;
+        --sel:#135066;--link:#7fdcff;--title:linear-gradient(90deg,#48c7f4,#5ee6c5)}
+  :root[data-theme=sunset]{--bg:#1c0f1c;--panel:#2b1729;--line:#52304a;--text:#fdeef2;--muted:#c9a1b5;
+        --old:#ffc15e;--lora:#ff8a65;--qlora:#f472b6;--glow1:#a8342f55;--glow2:#8a2a7a55;--field:#1f1020;
+        --card:#2b1729e6;--sel:#5a2a4c;--link:#ffb39a;--title:linear-gradient(90deg,#ffc15e,#ff8a65,#f472b6)}
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.55 system-ui,-apple-system,sans-serif;color:var(--text);min-height:100vh;
+       background:radial-gradient(900px 500px at 10% -10%,var(--glow1),transparent),
+                  radial-gradient(900px 500px at 100% 0,var(--glow2),transparent),var(--bg)}
+  main{max-width:1160px;margin:0 auto;padding:28px 18px 60px}
+  header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  h1{margin:0;font-size:30px;letter-spacing:-.02em;
+     background:var(--title);-webkit-background-clip:text;color:transparent}
+  .sub{color:var(--muted);margin:4px 0 22px}
+  a{color:var(--link)}
+  header select{width:auto;margin:0 0 0 8px;padding:6px 10px}
+  header .row{gap:16px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 18px 40px #0005}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .chip{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:99px;
+        padding:7px 15px;cursor:pointer;font:inherit}
+  .chip[aria-pressed=true]{background:var(--sel);color:var(--text);border-color:#6f86ff}
+  label{display:block;color:var(--muted);font-size:13px;margin-top:12px}
+  select,textarea{width:100%;margin-top:4px;background:var(--field);color:var(--text);
+        border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+  textarea:focus,select:focus,button:focus-visible{outline:2px solid #6f86ff;outline-offset:1px}
+  .check{display:flex;gap:8px;align-items:center;color:var(--text);font-size:14px}
+  #run{margin-left:auto;border:0;border-radius:12px;padding:12px 30px;font:600 16px system-ui;color:#fff;cursor:pointer;
+       background:linear-gradient(90deg,#4d7cff,#a45bff);box-shadow:0 8px 22px #6a5bff55}
+  button:disabled,select:disabled,textarea:disabled{opacity:.55;cursor:wait}
+  .expected{margin:16px 0;color:var(--muted)}
+  code,pre{font:13px/1.55 ui-monospace,Menlo,monospace}
+  pre{white-space:pre-wrap;word-break:break-word;margin:10px 0;max-height:260px;overflow:auto}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}
+  .card{border-top:4px solid var(--c);transition:transform .2s}
+  .card:hover{transform:translateY(-3px)}
+  .card h2{margin:0;font-size:17px;color:var(--c)}
+  .meta{color:var(--muted);font-size:13px}
+  .badge{display:inline-block;border-radius:99px;padding:3px 12px;font-size:13px;font-weight:600}
+  .badge.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}.badge.bad{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+  .field{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:4px 0;font-size:13px}
+  .field.ok span:last-child{color:var(--ok)}.field.bad span:last-child{color:var(--bad)}
+  .busy pre{animation:pulse 1s infinite alternate}@keyframes pulse{to{opacity:.3}}
+  #board{margin-top:22px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+  .bar{height:7px;border-radius:9px;background:linear-gradient(90deg,#4d7cff,#a45bff);margin-top:3px}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>CRM Fine-Tune Studio</h1><div class="row"><a href="/explain" id="howto">How this works</a>
+<label class="check" style="margin:0">Theme<select id="theme">
+  <option value="midnight">Midnight</option><option value="daylight">Daylight</option>
+  <option value="ocean">Ocean</option><option value="sunset">Sunset</option>
+</select></label></div></header>
+<p class="sub">Qwen2.5-1.5B before and after supervised fine-tuning, running entirely on this Mac.</p>
+
+<section class="panel">
+  <div class="row" id="tasks" aria-label="Task"></div>
+  <label>Test example (never used in training)<select id="ex"></select></label>
+  <label>CRM input (edit it freely)<textarea id="user" rows="3"></textarea></label>
+  <label>Task instruction<textarea id="system" rows="2"></textarea></label>
+  <div class="row" style="margin-top:14px">
+    <button class="chip mode" data-mode="all" aria-pressed="true">Compare all four</button>
+    <button class="chip mode" data-mode="fewshot" aria-pressed="false">Few-shot only</button>
+    <button class="chip mode" data-mode="lora" aria-pressed="false">LoRA only</button>
+    <button class="chip mode" data-mode="qlora" aria-pressed="false">QLoRA only</button>
+    <label class="check" style="margin:0 0 0 8px"><input type="checkbox" id="rules">Tell the base model the house rules</label>
+    <button id="run">Run comparison</button>
+  </div>
+</section>
+
+<div class="expected">Expected answer: <code id="expected"></code></div>
+<div class="cards" id="cards"></div>
+<section class="panel" id="board" hidden></section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const n = document.createElement(tag);
+  if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
+const MODELS = {
+  base: ["Base model", "--old"], base_4bit: ["Base model (4-bit)", "--old"],
+  fewshot: ["Few-shot examples (no training)", "--sft"], lora: ["LoRA fine-tuned", "--lora"], qlora: ["QLoRA fine-tuned", "--qlora"]};
+const PLAN = {all: ["base", "fewshot", "lora", "qlora"], fewshot: ["base", "fewshot"], lora: ["base", "lora"], qlora: ["base_4bit", "qlora"]};
+const TASKS = {"Lead scoring": "Qualify", "Case triage": "Triage", "Call notes": "Turn"};
+let examples = [], expected = null, mode = "all";
+
+function parse(text) {
+  const t = text.trim().replace(/^```(json)?/, "").replace(/```$/, "").trim();
+  if (t.startsWith("{")) { try { return JSON.parse(t); } catch { return {}; } }
+  return Object.fromEntries(t.split("\n").filter(l => l.includes(": "))
+    .map(l => [l.slice(0, l.indexOf(": ")), l.slice(l.indexOf(": ") + 2)]));
+}
+function cards() {
+  $("cards").replaceChildren(...PLAN[mode].map(key => {
+    const c = el("article", "panel card"); c.id = "c-" + key;
+    c.style.setProperty("--c", `var(${MODELS[key][1]})`);
+    c.append(el("h2", "", MODELS[key][0]), el("div", "meta", "Not run yet"), el("pre"), el("div", "fields"));
+    return c;
+  }));
+}
+function show() {
+  const e = examples[$("ex").value];
+  $("system").value = e.system; $("user").value = e.user;
+  expected = e.expected; $("expected").textContent = e.expected.replace(/\n/g, " · ");
+  cards();
+}
+function filter(word) {
+  $("ex").replaceChildren(...examples.map((e, i) => [e, i]).filter(([e]) => e.system.includes(word))
+    .map(([e, i]) => new Option(e.user, i)));
+  for (const b of $("tasks").children) b.setAttribute("aria-pressed", b.dataset.word === word);
+  show();
+}
+// An edited input has no known answer, so stop grading it.
+for (const id of ["system", "user"]) $(id).oninput = () => {
+  expected = null; $("expected").textContent = "unknown, because you edited the input"; cards();
+};
+async function ask(key, body) {
+  const card = $("c-" + key), [meta, out, fields] = [".meta", "pre", ".fields"].map(s => card.querySelector(s));
+  card.classList.add("busy"); meta.textContent = "Running…"; out.textContent = "…"; fields.replaceChildren();
+  try {
+    const r = await fetch("/generate", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({model: key, ...body, rules: key.startsWith("base") && $("rules").checked})});
+    const j = await r.json();
+    if (!r.ok || j.error) throw new Error(j.error || r.status);
+    out.textContent = j.text;
+    card.querySelector("details")?.remove();
+    if (j.examples?.length) {
+      const box = el("details"); box.append(el("summary", "", `Show the ${j.examples.length} examples sent in the prompt`),
+        el("pre", "", j.examples.join("\n\n"))); card.append(box);
+    }
+    meta.textContent = `${j.seconds}s`;
+    if (expected !== null) {
+      const want = parse(expected), got = parse(j.text);
+      const hits = Object.keys(want).filter(k => got[k] === want[k]).length;
+      const all = hits === Object.keys(want).length && Object.keys(got).length === hits;
+      meta.replaceChildren(el("span", "badge " + (all ? "ok" : "bad"),
+        all ? "All fields correct" : `${hits}/${Object.keys(want).length} fields correct`), ` ${j.seconds}s`);
+      for (const [k, v] of Object.entries(want)) {
+        const ok = got[k] === v, line = el("div", "field " + (ok ? "ok" : "bad"));
+        line.append(el("span", "", k), el("span", "", ok ? `✓ ${v}` : `✗ ${got[k] ?? "missing"}`));
+        fields.append(line);
+      }
+    }
+  } catch (e) { meta.textContent = "Could not run"; out.textContent = e.message; }
+  card.classList.remove("busy");
+}
+$("run").onclick = async () => {
+  const lock = on => document.querySelectorAll("button,select,textarea,input").forEach(n => n.disabled = on);
+  lock(true); cards();
+  const body = {system: $("system").value, user: $("user").value};
+  for (const key of PLAN[mode]) await ask(key, body);
+  lock(false);
+};
+for (const b of document.querySelectorAll(".mode")) b.onclick = () => {
+  mode = b.dataset.mode;
+  document.querySelectorAll(".mode").forEach(x => x.setAttribute("aria-pressed", x === b));
+  cards();
+};
+for (const [name, word] of Object.entries(TASKS)) {
+  const b = el("button", "chip", name); b.dataset.word = word; b.onclick = () => filter(word); $("tasks").append(b);
+}
+$("ex").onchange = show;
+$("theme").value = document.documentElement.dataset.theme || "midnight";
+$("theme").onchange = () => {
+  document.documentElement.dataset.theme = $("theme").value;
+  try { localStorage.setItem("theme", $("theme").value); } catch {}
+};
+fetch("/examples").then(r => r.json()).then(list => { examples = list; filter("Qualify"); });
+
+// Benchmark scoreboard: appears once score_all.py has written results/summary.json.
+fetch("/summary").then(r => r.ok ? r.json() : null).then(data => {
+  if (!data) return;
+  const names = {base: "Base, 16-bit", base_rules: "Base 16-bit + rules", lora: "LoRA", fewshot: "Few-shot examples",
+                 base_4bit: "Base, 4-bit", base_4bit_rules: "Base 4-bit + rules", qlora: "QLoRA"};
+  const suites = ["test", "standard", "paraphrase", "distractor", "freeform"];
+  const table = el("table"), head = table.insertRow();
+  for (const h of ["All fields correct", ...suites]) head.append(el("th", "", h));
+  for (const [key, res] of Object.entries(data)) {
+    const row = table.insertRow(); row.append(el("td", "", names[key] || key));
+    for (const s of suites) {
+      const x = res.suites[s], cell = row.insertCell();
+      const pct = Math.round(100 * x.content / x.n), bar = el("div", "bar"); bar.style.width = pct + "%";
+      cell.append(`${pct}%`, bar);
+    }
+  }
+  $("board").hidden = false; $("board").append(el("h2", "", "Benchmark scoreboard"), table);
+});
+</script>
+</body>
+</html>

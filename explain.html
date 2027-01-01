@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How this works: SFT, LoRA and QLoRA</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236a5bff'/%3E%3Cpath d='M36 8 16 36h13l-3 20 22-30H34z' fill='white'/%3E%3C/svg%3E">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") || "midnight"; } catch {}</script>
+<style>
+  :root{--bg:#0b0f1e;--card:#141a2e;--line:#27304d;--text:#e9ecf7;--muted:#98a2c3;--accent:#7fa8ff;--code:#0d1224}
+  :root[data-theme=daylight]{--bg:#f4f6fc;--card:#fff;--line:#d5dbea;--text:#1a2036;--muted:#57607f;--accent:#1d5fd6;--code:#eef1fa}
+  :root[data-theme=ocean]{--bg:#041a22;--card:#0a2a35;--line:#16495a;--text:#e3f7fa;--muted:#8dbcc6;--accent:#5ee6c5;--code:#06222c}
+  :root[data-theme=sunset]{--bg:#1c0f1c;--card:#2b1729;--line:#52304a;--text:#fdeef2;--muted:#c9a1b5;--accent:#ff8a65;--code:#1f1020}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,sans-serif}
+  main{max-width:860px;margin:0 auto;padding:28px 18px 60px}
+  a{color:var(--accent)}
+  h1{margin:8px 0}h2{margin-top:0;color:var(--accent)}
+  section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin:18px 0}
+  pre{background:var(--code);border-radius:10px;padding:14px;overflow:auto;font:13px/1.55 ui-monospace,Menlo,monospace}
+  table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:7px;border-bottom:1px solid var(--line)}
+  .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+  .flow span{border:1px solid var(--accent);border-radius:10px;padding:8px 12px;font-size:14px}
+  .flow b{color:var(--muted)}
+  .note{color:var(--muted);font-size:14px}
+  .scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<main>
+<a href="/">← Back to the studio</a>
+<h1>How this works</h1>
+<p>A small general-purpose model (Qwen2.5-1.5B) was taught three CRM jobs on this Mac. This page shows how.</p>
+
+<section>
+<h2>The pipeline</h2>
+<div class="flow"><span>Invented CRM rules</span><b>→</b><span>1,200 training examples</span><b>→</b><span>Train LoRA / QLoRA</span><b>→</b><span>Score on unseen cases</span><b>→</b><span>Compare in the studio</span></div>
+<p>The base model already knows English. It does not know <em>your</em> field names, formats or rules. Fine-tuning teaches those.</p>
+</section>
+
+<section>
+<h2>1. SFT: supervised fine-tuning</h2>
+<p>You show the model many examples of an input with the ideal reply.</p>
+<pre>system:    You are the CRM assistant. Triage the support case. Reply with JSON only.
+user:      Enterprise customer Orchid Capital: we wait minutes for pages to load. One team is blocked.
+assistant: {"category": "performance", "priority": "P2", "queue": "PLATFORM"}</pre>
+<div class="flow"><span>Read the example</span><b>→</b><span>Guess the next token of the reply</span><b>→</b><span>Measure the error (loss)</span><b>→</b><span>Nudge the weights</span><b>↺</b></div>
+<ul>
+<li>The error is measured <strong>only on the reply</strong>, not on the question.</li>
+<li>Each run makes about two passes over the 1,200 examples.</li>
+<li>SFT changes weights. Here it changes only a small add-on, using LoRA or QLoRA below.</li>
+</ul>
+</section>
+
+<section>
+<h2>Not training: few-shot examples in the prompt</h2>
+<p>The studio also shows the original model with 6 worked examples pasted into its prompt. This is prompt engineering: <strong>no weights change</strong>, so it is not SFT. The examples must be sent again with every request.</p>
+</section>
+
+<section>
+<h2>2. LoRA: train a small add-on</h2>
+<p>The model has about 1.5 billion parameters. LoRA freezes all of them and adds two thin matrices, <code>A</code> and <code>B</code>, beside some layers.</p>
+<pre>            ┌──────────── W (large, frozen) ────────────┐
+input x ────┤                                            ├──▶ output
+            └──▶ A (x → 8 numbers) ──▶ B (8 → output) ──┘
+                     small, trained           × scale</pre>
+<ul>
+<li><strong>Rank 8</strong> is the width of that narrow middle.</li>
+<li>Only <strong>5.3 million parameters (0.34%)</strong> were trained, in the top 16 of 28 layers.</li>
+<li>The result is a file of about 21 MB that sits on top of the unchanged base model.</li>
+</ul>
+</section>
+
+<section>
+<h2>3. QLoRA: LoRA on a compressed model</h2>
+<p>The frozen weights are stored in 4 bits instead of 16. The small trained matrices stay precise.</p>
+<div class="flow"><span>Base: about 3.1 GB</span><b>→ quantize →</b><span>about 0.84 GB</span><b>→</b><span>add LoRA</span></div>
+<table>
+<tr><th></th><th>LoRA</th><th>QLoRA</th></tr>
+<tr><td>Peak memory while training</td><td>5.9 GB</td><td>3.9 GB</td></tr>
+<tr><td>Training time</td><td>10.5 min</td><td>11.8 min</td></tr>
+<tr><td>Final validation loss</td><td>0.002</td><td>0.004</td></tr>
+</table>
+<p class="note">One run each, while the Mac was also doing other work. This uses Apple MLX 4-bit quantization, not the NF4 format of the original QLoRA paper.</p>
+</section>
+
+<section>
+<h2>4. How the results are judged</h2>
+<p>An untrained model has never seen the rules, so beating it proves little. The fairer test gives it <strong>the same rules in its prompt</strong> and then compares.</p>
+<div class="scroll" id="scores"><p class="note">Benchmark scoring has not finished. Refresh this page later.</p></div>
+<p class="note">All data is invented, and the benchmark and training data have the same author. These scores do not predict results on real CRM data.</p>
+</section>
+
+<section>
+<h2>Next step: preferences (not built)</h2>
+<p><strong>RLHF</strong> collects human judgements, trains a reward model and then uses reinforcement learning. <strong>DPO</strong> is a lighter route that learns directly from "A is better than B" pairs. Either helps most where there is no single right answer, such as the tone of an email.</p>
+</section>
+</main>
+<script>
+fetch("/summary").then(r => r.ok ? r.json() : null).then(data => {
+  if (!data) return;
+  const names = {base: "Base, 16-bit", base_rules: "Base 16-bit + rules", lora: "LoRA", fewshot: "Few-shot examples",
+                 base_4bit: "Base, 4-bit", base_4bit_rules: "Base 4-bit + rules", qlora: "QLoRA"};
+  const suites = ["test", "standard", "paraphrase", "distractor", "freeform"];
+  const table = document.createElement("table"), head = table.insertRow();
+  for (const h of ["All fields correct", ...suites]) head.insertCell().textContent = h;
+  for (const [key, res] of Object.entries(data)) {
+    const row = table.insertRow(); row.insertCell().textContent = names[key] || key;
+    for (const s of suites) { const x = res.suites[s]; row.insertCell().textContent = `${x.content}/${x.n}`; }
+  }
+  document.getElementById("scores").replaceChildren(table);
+});
+</script>
+</body>
+</html>

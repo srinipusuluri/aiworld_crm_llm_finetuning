@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+.DS_Store
+.env
+
+# large or regenerated
+models/
+adapters/
+
+# local logs and per-answer dumps
+*.log
+results/final_*.json
+results/base*.json
+
+# superseded by score_all.py
+evaluate.py
