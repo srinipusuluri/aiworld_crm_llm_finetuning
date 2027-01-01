@@ -7,6 +7,8 @@ Supervised fine-tuning of a small language model on CRM tasks, compared with few
 - **Data:** fully synthetic. All companies, people and business rules are invented.
 - **Tested on:** Apple M4, 16 GB unified memory
 
+**Paper:** [paper/crm_finetuning.pdf](paper/crm_finetuning.pdf). The answers behind the results are in `results/final_*.json`.
+
 ## How I fine-tuned the base model
 
 Run the [Quick start](#quick-start) install first to repeat these steps.

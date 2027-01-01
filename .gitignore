@@ -7,9 +7,8 @@ __pycache__/
 models/
 adapters/
 
-# local logs and per-answer dumps
+# local logs
 *.log
-results/final_*.json
 results/base*.json
 
 # superseded by score_all.py
