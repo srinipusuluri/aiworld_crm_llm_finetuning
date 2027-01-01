@@ -86,7 +86,7 @@ This case shows a real miss. The input says "cost", which is wording held out fr
 - The QLoRA model is in MLX 4-bit format. It does not load in `transformers`.
 - Demonstration only: the data and business rules are invented. Do not use it for real CRM decisions.
 
-The merged QLoRA model is on Hugging Face as `srpusuluri/qwen2.5-1.5b-crm-qlora-mlx` (private for now). It scored 318 of 360; the unmerged adapter reported below scored 311.
+The merged QLoRA model is on Hugging Face: [srpusuluri/qwen2.5-1.5b-crm-qlora-mlx](https://huggingface.co/srpusuluri/qwen2.5-1.5b-crm-qlora-mlx). It scored 318 of 360; the unmerged adapter reported below scored 311.
 
 ## Quick start
 
