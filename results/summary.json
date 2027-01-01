@@ -1,0 +1,394 @@
+{
+ "base": {
+  "seconds": 1411.9723958969116,
+  "peak_gb": 3.200462484,
+  "suites": {
+   "test": {
+    "n": 150,
+    "content": 0,
+    "strict": 0,
+    "field": 0.0
+   },
+   "standard": {
+    "n": 60,
+    "content": 0,
+    "strict": 0,
+    "field": 0.0
+   },
+   "paraphrase": {
+    "n": 60,
+    "content": 0,
+    "strict": 0,
+    "field": 0.0
+   },
+   "distractor": {
+    "n": 60,
+    "content": 0,
+    "strict": 0,
+    "field": 0.0
+   },
+   "freeform": {
+    "n": 30,
+    "content": 0,
+    "strict": 0,
+    "field": 0.0
+   }
+  },
+  "tasks": {
+   "lead": {
+    "n": 50,
+    "content": 0,
+    "strict": 0,
+    "field": 0.0
+   },
+   "case": {
+    "n": 50,
+    "content": 0,
+    "strict": 0,
+    "field": 0.0
+   },
+   "note": {
+    "n": 50,
+    "content": 0,
+    "strict": 0,
+    "field": 0.0
+   }
+  }
+ },
+ "base_rules": {
+  "seconds": 391.9699001312256,
+  "peak_gb": 3.263426468,
+  "suites": {
+   "test": {
+    "n": 150,
+    "content": 25,
+    "strict": 25,
+    "field": 0.5892307692307692
+   },
+   "standard": {
+    "n": 60,
+    "content": 16,
+    "strict": 16,
+    "field": 0.6269230769230769
+   },
+   "paraphrase": {
+    "n": 60,
+    "content": 12,
+    "strict": 12,
+    "field": 0.6423076923076924
+   },
+   "distractor": {
+    "n": 60,
+    "content": 16,
+    "strict": 11,
+    "field": 0.6384615384615384
+   },
+   "freeform": {
+    "n": 30,
+    "content": 7,
+    "strict": 7,
+    "field": 0.6076923076923076
+   }
+  },
+  "tasks": {
+   "lead": {
+    "n": 50,
+    "content": 3,
+    "strict": 3,
+    "field": 0.5466666666666666
+   },
+   "case": {
+    "n": 50,
+    "content": 9,
+    "strict": 9,
+    "field": 0.6066666666666667
+   },
+   "note": {
+    "n": 50,
+    "content": 13,
+    "strict": 13,
+    "field": 0.64
+   }
+  }
+ },
+ "fewshot": {
+  "seconds": 518.789834022522,
+  "peak_gb": 3.386603632,
+  "suites": {
+   "test": {
+    "n": 150,
+    "content": 42,
+    "strict": 42,
+    "field": 0.7107692307692308
+   },
+   "standard": {
+    "n": 60,
+    "content": 33,
+    "strict": 33,
+    "field": 0.8307692307692308
+   },
+   "paraphrase": {
+    "n": 60,
+    "content": 19,
+    "strict": 19,
+    "field": 0.7653846153846153
+   },
+   "distractor": {
+    "n": 60,
+    "content": 20,
+    "strict": 20,
+    "field": 0.7230769230769231
+   },
+   "freeform": {
+    "n": 30,
+    "content": 3,
+    "strict": 3,
+    "field": 0.7307692307692307
+   }
+  },
+  "tasks": {
+   "lead": {
+    "n": 50,
+    "content": 12,
+    "strict": 12,
+    "field": 0.7333333333333333
+   },
+   "case": {
+    "n": 50,
+    "content": 7,
+    "strict": 7,
+    "field": 0.6133333333333333
+   },
+   "note": {
+    "n": 50,
+    "content": 23,
+    "strict": 23,
+    "field": 0.75
+   }
+  }
+ },
+ "lora": {
+  "seconds": 495.24112606048584,
+  "peak_gb": 3.276243696,
+  "suites": {
+   "test": {
+    "n": 150,
+    "content": 135,
+    "strict": 135,
+    "field": 0.9753846153846154
+   },
+   "standard": {
+    "n": 60,
+    "content": 60,
+    "strict": 60,
+    "field": 1.0
+   },
+   "paraphrase": {
+    "n": 60,
+    "content": 47,
+    "strict": 47,
+    "field": 0.8961538461538462
+   },
+   "distractor": {
+    "n": 60,
+    "content": 59,
+    "strict": 59,
+    "field": 0.9961538461538462
+   },
+   "freeform": {
+    "n": 30,
+    "content": 19,
+    "strict": 19,
+    "field": 0.8769230769230769
+   }
+  },
+  "tasks": {
+   "lead": {
+    "n": 50,
+    "content": 48,
+    "strict": 48,
+    "field": 0.99
+   },
+   "case": {
+    "n": 50,
+    "content": 50,
+    "strict": 50,
+    "field": 1.0
+   },
+   "note": {
+    "n": 50,
+    "content": 37,
+    "strict": 37,
+    "field": 0.935
+   }
+  }
+ },
+ "base_4bit": {
+  "seconds": 559.8288061618805,
+  "peak_gb": 1.08122494,
+  "suites": {
+   "test": {
+    "n": 150,
+    "content": 0,
+    "strict": 0,
+    "field": 0.0015384615384615385
+   },
+   "standard": {
+    "n": 60,
+    "content": 0,
+    "strict": 0,
+    "field": 0.0
+   },
+   "paraphrase": {
+    "n": 60,
+    "content": 0,
+    "strict": 0,
+    "field": 0.0
+   },
+   "distractor": {
+    "n": 60,
+    "content": 0,
+    "strict": 0,
+    "field": 0.0
+   },
+   "freeform": {
+    "n": 30,
+    "content": 0,
+    "strict": 0,
+    "field": 0.015384615384615385
+   }
+  },
+  "tasks": {
+   "lead": {
+    "n": 50,
+    "content": 0,
+    "strict": 0,
+    "field": 0.0
+   },
+   "case": {
+    "n": 50,
+    "content": 0,
+    "strict": 0,
+    "field": 0.006666666666666667
+   },
+   "note": {
+    "n": 50,
+    "content": 0,
+    "strict": 0,
+    "field": 0.0
+   }
+  }
+ },
+ "base_4bit_rules": {
+  "seconds": 445.0410439968109,
+  "peak_gb": 1.18939237,
+  "suites": {
+   "test": {
+    "n": 150,
+    "content": 19,
+    "strict": 19,
+    "field": 0.5169230769230769
+   },
+   "standard": {
+    "n": 60,
+    "content": 11,
+    "strict": 9,
+    "field": 0.6
+   },
+   "paraphrase": {
+    "n": 60,
+    "content": 7,
+    "strict": 7,
+    "field": 0.5
+   },
+   "distractor": {
+    "n": 60,
+    "content": 12,
+    "strict": 5,
+    "field": 0.573076923076923
+   },
+   "freeform": {
+    "n": 30,
+    "content": 4,
+    "strict": 4,
+    "field": 0.5307692307692308
+   }
+  },
+  "tasks": {
+   "lead": {
+    "n": 50,
+    "content": 1,
+    "strict": 1,
+    "field": 0.52
+   },
+   "case": {
+    "n": 50,
+    "content": 9,
+    "strict": 9,
+    "field": 0.5666666666666667
+   },
+   "note": {
+    "n": 50,
+    "content": 9,
+    "strict": 9,
+    "field": 0.475
+   }
+  }
+ },
+ "qlora": {
+  "seconds": 371.7726299762726,
+  "peak_gb": 1.095790304,
+  "suites": {
+   "test": {
+    "n": 150,
+    "content": 130,
+    "strict": 130,
+    "field": 0.9584615384615385
+   },
+   "standard": {
+    "n": 60,
+    "content": 59,
+    "strict": 59,
+    "field": 0.9961538461538462
+   },
+   "paraphrase": {
+    "n": 60,
+    "content": 46,
+    "strict": 46,
+    "field": 0.9115384615384615
+   },
+   "distractor": {
+    "n": 60,
+    "content": 54,
+    "strict": 54,
+    "field": 0.9769230769230769
+   },
+   "freeform": {
+    "n": 30,
+    "content": 22,
+    "strict": 22,
+    "field": 0.9307692307692308
+   }
+  },
+  "tasks": {
+   "lead": {
+    "n": 50,
+    "content": 42,
+    "strict": 42,
+    "field": 0.95
+   },
+   "case": {
+    "n": 50,
+    "content": 38,
+    "strict": 38,
+    "field": 0.92
+   },
+   "note": {
+    "n": 50,
+    "content": 50,
+    "strict": 50,
+    "field": 1.0
+   }
+  }
+ }
+}

@@ -9,6 +9,8 @@ Supervised fine-tuning of a small language model on CRM tasks, compared with few
 
 ## How I fine-tuned the base model
 
+Run the [Quick start](#quick-start) install first to repeat these steps.
+
 I did not train a model from scratch. I started from Qwen2.5-1.5B-Instruct and taught it three CRM tasks on an Apple M4 with 16 GB, using MLX-LM.
 
 ### 1. Make the training data
@@ -24,7 +26,7 @@ I did not train a model from scratch. I started from Qwen2.5-1.5B-Instruct and t
 .venv/bin/mlx_lm.convert --hf-path Qwen/Qwen2.5-1.5B-Instruct --mlx-path models/qwen-4bit -q --q-bits 4
 ```
 
-The copy is about 0.84 GB, against about 3.1 GB for the original.
+The copy is about 0.87 GB, against about 3.1 GB for the original.
 
 ### 3. Train LoRA on the 16-bit model
 
@@ -138,18 +140,38 @@ One run each, on a machine that was also serving the UI, so timings are approxim
 
 ## Evaluation
 
-Six configurations are scored with the same code: the untuned model, the untuned model with the house rules in its prompt, and the fine-tuned model, each at 16-bit and 4-bit. The prompted version is the fair "before".
+Seven configurations are scored with the same code: the untuned model, the untuned model with the house rules, and the fine-tuned model, each at 16-bit and 4-bit, plus 6-shot prompting at 16-bit only. The plain base model is never told the required fields or labels, so its 0% is expected. The rules and few-shot prompts are the fairer baselines.
 
 | Suite | Cases | What it tests |
 |---|---|---|
 | test | 150 | Held-out phrasings |
 | standard | 60 | Training phrasings in new combinations |
 | paraphrase | 60 | Wording absent from training and test |
-| distractor | 60 | Facts buried among irrelevant sentences |
+| distractor | 60 | One irrelevant sentence added before and after |
 | freeform | 30 | Hand-written, messy notes |
 
 <!-- RESULTS -->
-*Accuracy results are not yet filled in.*
+Share of cases with every field correct.
+
+| Configuration | test | standard | paraphrase | distractor | freeform | all 360 |
+|---|---|---|---|---|---|---|
+| Base (16-bit) | 0/150 | 0/60 | 0/60 | 0/60 | 0/30 | 0 (0%) |
+| Base + rules in prompt | 25/150 | 16/60 | 12/60 | 16/60 | 7/30 | 76 (21%) |
+| Few-shot, 6 examples | 42/150 | 33/60 | 19/60 | 20/60 | 3/30 | 117 (32%) |
+| **LoRA** | 135/150 | 60/60 | 47/60 | 59/60 | 19/30 | 320 (89%) |
+| Base (4-bit) | 0/150 | 0/60 | 0/60 | 0/60 | 0/30 | 0 (0%) |
+| Base 4-bit + rules | 19/150 | 11/60 | 7/60 | 12/60 | 4/30 | 53 (15%) |
+| **QLoRA** | 130/150 | 59/60 | 46/60 | 54/60 | 22/30 | 311 (86%) |
+
+What this shows, on this synthetic data:
+
+- LoRA (89%) and QLoRA (86%) were far ahead of the base model with the rules in its prompt (21%) and of 6-shot prompting (32.5%).
+- **The few-shot result is a weak baseline.** It used the first 6 training examples per task, unselected. They include no Hot lead, login case or P4 priority, and few-shot got 0 of 80 cases needing those labels. Balanced examples would probably do better.
+- The rules prompt is also weak: its format example is a Cold lead, and the model answered Cold for 119 of 120 leads.
+- The gap between LoRA and QLoRA is small and comes from one run each.
+- Both drop on paraphrased and hand-written inputs, mostly on lead scoring in the paraphrase suite.
+- LoRA answered `COST` instead of `PRICE` in 14 of its 40 misses, 13 of them on one repeated test phrase, "cost is a sticking point".
+![Benchmark scoreboard for all seven configurations](docs/images/scoreboard.png)
 <!-- /RESULTS -->
 
 ## Files
@@ -163,6 +185,7 @@ Six configurations are scored with the same code: the untuned model, the untuned
 | `run.sh` | End-to-end pipeline |
 | `score_all.py` | Scoring for all configurations |
 | `app.py`, `index.html` | Before/after comparison UI |
+| `results/summary.json` | Scores for all configurations |
 | `explain.html` | Plain-language explanation, served at `/explain` |
 
 ## Limitations
