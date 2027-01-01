@@ -54,6 +54,13 @@
 <h3 id="call-notes">Call notes</h3>
 <p><img alt="Call notes comparison" src="docs/images/call-notes.png" /></p>
 <p>This case shows a real miss. The input says "cost", which is wording held out from training. Few-shot and LoRA answered <code>RISK: COST</code> instead of the required <code>PRICE</code>; QLoRA was correct. One example does not show that QLoRA is better.</p>
+<h2 id="restrictions">Restrictions</h2>
+<ul>
+<li><strong>Apple Silicon only.</strong> Training, the UI and the fine-tuned models use MLX. They need a Mac with an M1 chip or later, and have been tested only on an Apple M4 with 16 GB.</li>
+<li>The QLoRA model is in MLX 4-bit format. It does not load in <code>transformers</code>.</li>
+<li>Demonstration only: the data and business rules are invented. Do not use it for real CRM decisions.</li>
+</ul>
+<p>The merged QLoRA model is on Hugging Face as <code>srpusuluri/qwen2.5-1.5b-crm-qlora-mlx</code> (private for now). It scored 318 of 360; the unmerged adapter reported below scored 311.</p>
 <h2 id="quick-start">Quick start</h2>
 <p>Requires Apple Silicon, Python 3.11 and <a href="https://docs.astral.sh/uv/">uv</a>. The first run downloads the base model (about 3 GB).</p>
 <pre><code class="language-bash">uv venv --python 3.11 .venv

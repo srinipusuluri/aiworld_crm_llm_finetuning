@@ -80,6 +80,14 @@ The same input sent to the base model, few-shot prompting, LoRA and QLoRA.
 
 This case shows a real miss. The input says "cost", which is wording held out from training. Few-shot and LoRA answered `RISK: COST` instead of the required `PRICE`; QLoRA was correct. One example does not show that QLoRA is better.
 
+## Restrictions
+
+- **Apple Silicon only.** Training, the UI and the fine-tuned models use MLX. They need a Mac with an M1 chip or later, and have been tested only on an Apple M4 with 16 GB.
+- The QLoRA model is in MLX 4-bit format. It does not load in `transformers`.
+- Demonstration only: the data and business rules are invented. Do not use it for real CRM decisions.
+
+The merged QLoRA model is on Hugging Face as `srpusuluri/qwen2.5-1.5b-crm-qlora-mlx` (private for now). It scored 318 of 360; the unmerged adapter reported below scored 311.
+
 ## Quick start
 
 Requires Apple Silicon, Python 3.11 and [uv](https://docs.astral.sh/uv/). The first run downloads the base model (about 3 GB).
