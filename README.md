@@ -3,6 +3,7 @@
 Supervised fine-tuning of a small language model on CRM tasks, compared with few-shot prompting, using LoRA and QLoRA, running entirely on an Apple Silicon Mac using [MLX-LM](https://github.com/ml-explore/mlx-lm).
 
 - **Base model:** [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct)
+- **Fine-tuned model (QLoRA, merged):** [srpusuluri/qwen2.5-1.5b-crm-qlora-mlx](https://huggingface.co/srpusuluri/qwen2.5-1.5b-crm-qlora-mlx)
 - **Tasks:** lead scoring, support case triage, call notes to CRM activity records
 - **Data:** fully synthetic. All companies, people and business rules are invented.
 - **Tested on:** Apple M4, 16 GB unified memory
